@@ -19,6 +19,12 @@ type S3Client struct {
 
 // NewS3Client creates a new S3 client
 func NewS3Client(bucketName, region string) (*S3Client, error) {
+    if bucketName == "" {
+        return nil, fmt.Errorf("bucket name is required")
+    }
+    if region == "" {
+        return nil, fmt.Errorf("region is required")
+    }
 	// Create AWS session
 	sess, err := session.NewSession(&aws.Config{
 		Region: aws.String(region),

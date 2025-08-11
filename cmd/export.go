@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strings"
 
+    "github.com/kepinserius/vault-cli/internal/audit"
 	"github.com/kepinserius/vault-cli/internal/crypto"
 	"github.com/kepinserius/vault-cli/internal/storage"
 	"github.com/kepinserius/vault-cli/pkg/ui"
@@ -90,7 +91,10 @@ Example:
 			ui.ExitWithError("Failed to export secrets: %v", err)
 		}
 
-		ui.PrintSuccess("Exported %d secrets to %s", len(names), outputFile)
+        ui.PrintSuccess("%s Exported %d secrets to %s", ui.SuccessColor.Sprintf("%s", "✔"), len(names), outputFile)
+
+        // Audit
+        logAudit(audit.EventExport, outputFile, fmt.Sprintf("format=%s,tag=%s,count=%d", format, exportTag, len(names)))
 	},
 }
 

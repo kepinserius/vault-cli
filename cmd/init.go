@@ -1,14 +1,16 @@
 package cmd
 
 import (
-	"os"
-	"path/filepath"
+    "fmt"
+    "os"
+    "path/filepath"
 
-	"github.com/kepinserius/vault-cli/internal/crypto"
-	"github.com/kepinserius/vault-cli/internal/keyring"
-	"github.com/kepinserius/vault-cli/internal/storage"
-	"github.com/kepinserius/vault-cli/pkg/ui"
-	"github.com/spf13/cobra"
+    "github.com/kepinserius/vault-cli/internal/audit"
+    "github.com/kepinserius/vault-cli/internal/crypto"
+    "github.com/kepinserius/vault-cli/internal/keyring"
+    "github.com/kepinserius/vault-cli/internal/storage"
+    "github.com/kepinserius/vault-cli/pkg/ui"
+    "github.com/spf13/cobra"
 )
 
 var (
@@ -96,12 +98,15 @@ and decrypt all secrets stored in the vault.`,
 			ui.ExitWithError("Failed to save store: %v", err)
 		}
 
-		ui.PrintSuccess("Vault initialized successfully at %s", storePath)
+        ui.PrintSuccess("%s Vault initialized successfully at %s", ui.SuccessColor.Sprintf("%s", "✔"), storePath)
 		if useKeyring {
-			ui.PrintInfo("Master password stored in system keyring")
+            ui.PrintInfo("%s Master password stored in system keyring", ui.InfoColor.Sprintf("%s", "ℹ"))
 		} else {
-			ui.PrintWarning("Remember your master password! It cannot be recovered if lost.")
+            ui.PrintWarning("%s Remember your master password! It cannot be recovered if lost.", ui.WarnColor.Sprintf("%s", "⚠"))
 		}
+
+        // Audit
+        logAudit(audit.EventInit, storePath, "useKeyring="+fmt.Sprint(useKeyring))
 	},
 }
 

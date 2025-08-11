@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+    "github.com/kepinserius/vault-cli/internal/audit"
 	"github.com/kepinserius/vault-cli/internal/crypto"
 	"github.com/kepinserius/vault-cli/internal/keyring"
 	"github.com/kepinserius/vault-cli/internal/storage"
@@ -94,7 +95,10 @@ Example:
 			ui.ExitWithError("Failed to save store: %v", err)
 		}
 
-		ui.PrintSuccess("Secret '%s' added successfully", name)
+        ui.PrintSuccess("%s Secret '%s' added successfully", ui.SuccessColor.Sprintf("%s", "✔"), name)
+
+        // Audit
+        logAudit(audit.EventAdd, name, fmt.Sprintf("tags=%v", tagList))
 	},
 }
 

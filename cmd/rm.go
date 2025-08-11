@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 
+    "github.com/kepinserius/vault-cli/internal/audit"
 	"github.com/kepinserius/vault-cli/internal/storage"
 	"github.com/kepinserius/vault-cli/pkg/ui"
 	"github.com/spf13/cobra"
@@ -59,7 +60,10 @@ Example:
 			ui.ExitWithError("Failed to save store: %v", err)
 		}
 
-		ui.PrintSuccess("Secret '%s' removed successfully", name)
+        ui.PrintSuccess("%s Secret '%s' removed successfully", ui.SuccessColor.Sprintf("%s", "✔"), name)
+
+        // Audit
+        logAudit(audit.EventRemove, name, "")
 	},
 }
 

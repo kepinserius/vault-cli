@@ -10,18 +10,19 @@ import (
 
 // Secret represents a stored secret with metadata
 type Secret struct {
-	Value       string   `json:"value"`       // Encrypted secret value
-	Description string   `json:"description"` // Optional description
-	Tags        []string `json:"tags"`        // Optional tags for filtering
-	CreatedAt   string   `json:"created_at"`  // Creation timestamp
-	UpdatedAt   string   `json:"updated_at"`  // Last update timestamp
+	Name        string    `json:"name"`        // Name of the secret
+	Value       string    `json:"value"`       // Encrypted secret value
+	Description string    `json:"description"` // Optional description
+	Tags        []string  `json:"tags"`        // Optional tags for filtering
+	Created     time.Time `json:"created_at"`  // Creation timestamp
+	Updated     time.Time `json:"updated_at"`  // Last update timestamp
 }
 
 // Store represents the encrypted storage for secrets
 type Store struct {
-	Salt     []byte             `json:"salt"`      // Salt for key derivation
-	Secrets  map[string]Secret  `json:"secrets"`   // Map of secret name to Secret
-	FilePath string             `json:"-"`         // Path to the storage file (not stored)
+	Salt     []byte            `json:"salt"`    // Salt for key derivation
+	Secrets  map[string]Secret `json:"secrets"` // Map of secret name to Secret
+	FilePath string            `json:"-"`       // Path to the storage file (not stored)
 }
 
 // NewStore creates a new empty store with the given salt
@@ -82,20 +83,21 @@ func (s *Store) Save() error {
 
 // AddSecret adds or updates a secret in the store
 func (s *Store) AddSecret(name string, value string, description string, tags []string) {
-	timestamp := time.Now().UTC().Format(time.RFC3339)
+	now := time.Now().UTC()
 
-	// Check if secret already exists to preserve created_at
-	createdAt := timestamp
+	// Check if secret already exists to preserve created time
+	created := now
 	if existing, exists := s.Secrets[name]; exists {
-		createdAt = existing.CreatedAt
+		created = existing.Created
 	}
 
 	s.Secrets[name] = Secret{
+		Name:        name,
 		Value:       value,
 		Description: description,
 		Tags:        tags,
-		CreatedAt:   createdAt,
-		UpdatedAt:   timestamp,
+		Created:     created,
+		Updated:     now,
 	}
 }
 
